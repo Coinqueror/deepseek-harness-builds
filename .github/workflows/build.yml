@@ -190,6 +190,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # This fork takes the Linux patch from kvnis/deepseek-harness-builds at build
+      # time, so the patch fixes that follow upstream changes arrive without syncing.
+      - name: Fetch the Linux patch
+        uses: actions/checkout@v5
+        with:
+          repository: kvnis/deepseek-harness-builds
+          path: linux-patch
+
+      - name: Record the patch revision
+        run: echo "PATCH_COMMIT=$(git -C linux-patch rev-parse --short HEAD)" >> "$GITHUB_ENV"
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -199,7 +210,7 @@ jobs:
         run: git clone --depth 1 --branch "$TAG" https://github.com/deepseek-ai/deepseek-harness.git upstream
 
       - name: Apply Linux patch
-        run: bash "$GITHUB_WORKSPACE/scripts/apply-linux-patch.sh" upstream
+        run: bash "$GITHUB_WORKSPACE/linux-patch/scripts/apply-linux-patch.sh" upstream
 
       - uses: actions/setup-node@v5
         with:
@@ -294,7 +305,7 @@ jobs:
             latest=true
           fi
           cat > notes.md <<EOF
-          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}).
+          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}), with the Linux patch from [kvnis/deepseek-harness-builds](https://github.com/kvnis/deepseek-harness-builds) (${PATCH_COMMIT}).
 
           - Unsigned local build; no code signing or notarization.
           - **No automatic updates.** Nothing in the AppImage points at this

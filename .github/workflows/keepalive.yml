@@ -1,0 +1,25 @@
+name: Keep scheduled builds alive
+
+# GitHub turns off scheduled workflows in a public repository after 60 days
+# without commits. An empty commit each month keeps build.yml polling.
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Push an empty commit
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m 'Keep scheduled builds alive'
+          git push
