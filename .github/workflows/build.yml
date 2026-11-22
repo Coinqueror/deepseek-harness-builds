@@ -209,8 +209,21 @@ jobs:
       - name: Clone upstream release tag
         run: git clone --depth 1 --branch "$TAG" https://github.com/deepseek-ai/deepseek-harness.git upstream
 
+      # kvnis's patch is tried first. When upstream moves faster than that patch
+      # (0.2.3-alpha moved the publisher modules into apps/desktop-publisher), the
+      # build falls back to this fork's own copy in patches/ and scripts/, so a
+      # release is not stuck until kvnis catches up.
       - name: Apply Linux patch
-        run: bash "$GITHUB_WORKSPACE/linux-patch/scripts/apply-linux-patch.sh" upstream
+        run: |
+          if bash "$GITHUB_WORKSPACE/linux-patch/scripts/apply-linux-patch.sh" upstream; then
+            echo "PATCH_SOURCE=[kvnis/deepseek-harness-builds](https://github.com/kvnis/deepseek-harness-builds) (${PATCH_COMMIT})" >> "$GITHUB_ENV"
+          else
+            echo "kvnis patch ${PATCH_COMMIT} did not apply to $TAG; using this fork's copy" | tee -a "$GITHUB_STEP_SUMMARY"
+            rm -rf upstream
+            git clone --depth 1 --branch "$TAG" https://github.com/deepseek-ai/deepseek-harness.git upstream
+            bash "$GITHUB_WORKSPACE/scripts/apply-linux-patch.sh" upstream
+            echo "PATCH_SOURCE=this fork's copy ($(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)), ported from kvnis ${PATCH_COMMIT}" >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-node@v5
         with:
@@ -305,7 +318,7 @@ jobs:
             latest=true
           fi
           cat > notes.md <<EOF
-          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}), with the Linux patch from [kvnis/deepseek-harness-builds](https://github.com/kvnis/deepseek-harness-builds) (${PATCH_COMMIT}).
+          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}), with the Linux patch from ${PATCH_SOURCE}.
 
           - Unsigned local build; no code signing or notarization.
           - **No automatic updates.** Nothing in the AppImage points at this
