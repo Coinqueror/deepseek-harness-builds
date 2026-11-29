@@ -1,6 +1,6 @@
 diff --git a/apps/desktop/scripts/appimage-update-info.ts b/apps/desktop/scripts/appimage-update-info.ts
 new file mode 100644
-index 000000000..da81f25dd
+index 00000000..da81f25d
 --- /dev/null
 +++ b/apps/desktop/scripts/appimage-update-info.ts
 @@ -0,0 +1,96 @@
@@ -101,7 +101,7 @@ index 000000000..da81f25dd
 +  writeAppImageUpdateInfo(path, words.join(' '))
 +}
 diff --git a/apps/desktop/scripts/desktop-build-version-discovery.ts b/apps/desktop/scripts/desktop-build-version-discovery.ts
-index 68291ca3b..1a25564e0 100644
+index d9e87b69..f3a64184 100644
 --- a/apps/desktop/scripts/desktop-build-version-discovery.ts
 +++ b/apps/desktop/scripts/desktop-build-version-discovery.ts
 @@ -22,7 +22,7 @@ import { parse } from 'semver'
@@ -123,7 +123,7 @@ index 68291ca3b..1a25564e0 100644
    /** Date segment to number within; defaults to today where the build runs. */
    readonly date?: string
 diff --git a/apps/desktop/scripts/desktop-package-environment.d.mts b/apps/desktop/scripts/desktop-package-environment.d.mts
-index ec9da721f..e8c9c5c31 100644
+index ec9da721..e8c9c5c3 100644
 --- a/apps/desktop/scripts/desktop-package-environment.d.mts
 +++ b/apps/desktop/scripts/desktop-package-environment.d.mts
 @@ -7,6 +7,13 @@
@@ -158,10 +158,10 @@ index ec9da721f..e8c9c5c31 100644
    options?: { unsigned?: boolean, prepareOnly?: boolean, skipNotarization?: boolean },
  ): void
 diff --git a/apps/desktop/scripts/desktop-toolchain-preflight.ts b/apps/desktop/scripts/desktop-toolchain-preflight.ts
-index ff855cfd0..08c8dc1fc 100644
+index da0f06a8..176f9198 100644
 --- a/apps/desktop/scripts/desktop-toolchain-preflight.ts
 +++ b/apps/desktop/scripts/desktop-toolchain-preflight.ts
-@@ -75,7 +75,7 @@ async function probeWindowsInstallerToolchain(environment: NodeJS.ProcessEnv): P
+@@ -85,7 +85,7 @@ async function probeWindowsInstallerToolchain(environment: NodeJS.ProcessEnv): P
   * @returns Every probe that failed, empty when the host can run the packaging sequence.
   */
  export async function probeDesktopToolchain(
@@ -170,7 +170,7 @@ index ff855cfd0..08c8dc1fc 100644
    environment: NodeJS.ProcessEnv = process.env,
  ): Promise<readonly DesktopToolchainProbeFailure[]> {
    const failures: DesktopToolchainProbeFailure[] = []
-@@ -92,7 +92,7 @@ export async function probeDesktopToolchain(
+@@ -102,7 +102,7 @@ export async function probeDesktopToolchain(
   * @returns Resolves when every probe passes.
   */
  export async function requireDesktopToolchain(
@@ -180,7 +180,7 @@ index ff855cfd0..08c8dc1fc 100644
  ): Promise<void> {
    const failures = await probeDesktopToolchain(platform, environment)
 diff --git a/apps/desktop/scripts/development-project.ts b/apps/desktop/scripts/development-project.ts
-index d544ce6d3..2f9f11224 100644
+index becb8e79..2f9f1122 100644
 --- a/apps/desktop/scripts/development-project.ts
 +++ b/apps/desktop/scripts/development-project.ts
 @@ -16,7 +16,7 @@ import { dirname, join } from 'node:path'
@@ -202,10 +202,10 @@ index d544ce6d3..2f9f11224 100644
  
  function readManifest(path: string): PackageManifest {
 diff --git a/apps/desktop/scripts/electron-builder-config.mjs b/apps/desktop/scripts/electron-builder-config.mjs
-index d5522e3da..4d81745b4 100644
+index 3478a301..28b3d2ac 100644
 --- a/apps/desktop/scripts/electron-builder-config.mjs
 +++ b/apps/desktop/scripts/electron-builder-config.mjs
-@@ -66,7 +66,7 @@ export function createElectronBuilderConfig(
+@@ -68,7 +68,7 @@ export function createElectronBuilderConfig(
    if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
    const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
    const packagesWindows = resolvedPlatform === 'win32'
@@ -214,7 +214,7 @@ index d5522e3da..4d81745b4 100644
    if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
    const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
    if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
-@@ -255,6 +255,11 @@ export function createElectronBuilderConfig(
+@@ -259,6 +259,11 @@ export function createElectronBuilderConfig(
        target: ['nsis'],
      },
      linux: {
@@ -228,7 +228,7 @@ index d5522e3da..4d81745b4 100644
      },
 diff --git a/apps/desktop/scripts/linux-office-kit.ts b/apps/desktop/scripts/linux-office-kit.ts
 new file mode 100644
-index 000000000..c632942af
+index 00000000..c632942a
 --- /dev/null
 +++ b/apps/desktop/scripts/linux-office-kit.ts
 @@ -0,0 +1,47 @@
@@ -281,7 +281,7 @@ index 000000000..c632942af
 +}
 diff --git a/apps/desktop/scripts/linux-sharp.ts b/apps/desktop/scripts/linux-sharp.ts
 new file mode 100644
-index 000000000..8018c0097
+index 00000000..8018c009
 --- /dev/null
 +++ b/apps/desktop/scripts/linux-sharp.ts
 @@ -0,0 +1,51 @@
@@ -337,7 +337,7 @@ index 000000000..8018c0097
 +  createRequire(join(options.root, 'package.json')).resolve('@img/sharp-wasm32/sharp.node')
 +}
 diff --git a/apps/desktop/scripts/package-target.ts b/apps/desktop/scripts/package-target.ts
-index b6bc6efb6..fc2a3fbf5 100644
+index b0a8e7fb..00411705 100644
 --- a/apps/desktop/scripts/package-target.ts
 +++ b/apps/desktop/scripts/package-target.ts
 @@ -1,16 +1,17 @@
@@ -478,7 +478,7 @@ index b6bc6efb6..fc2a3fbf5 100644
  }
  
  /**
-@@ -564,6 +589,16 @@ export async function packageTarget(
+@@ -565,6 +590,16 @@ export async function packageTarget(
    if (!invocation.directory && !invocation.unsigned && !invocation.skipNotarization) {
      writeReleaseRecord(target, electronBuilderEnv, buildPaths.artifacts)
    }
@@ -496,7 +496,7 @@ index b6bc6efb6..fc2a3fbf5 100644
  }
  
 diff --git a/apps/desktop/scripts/prepare-cli.ts b/apps/desktop/scripts/prepare-cli.ts
-index d2b9e1420..ad60996b4 100644
+index d2b9e142..ad60996b 100644
 --- a/apps/desktop/scripts/prepare-cli.ts
 +++ b/apps/desktop/scripts/prepare-cli.ts
 @@ -8,10 +8,10 @@ import { join } from 'node:path'
@@ -513,19 +513,19 @@ index d2b9e1420..ad60996b4 100644
 +  if (platform !== 'win32') chmodSync(command, 0o755)
  }
 diff --git a/apps/desktop/scripts/prepare-dsh.ts b/apps/desktop/scripts/prepare-dsh.ts
-index a06988803..4c82f8faf 100644
+index be3c1081..d3345caf 100644
 --- a/apps/desktop/scripts/prepare-dsh.ts
 +++ b/apps/desktop/scripts/prepare-dsh.ts
-@@ -33,6 +33,8 @@ import {
-   signMacOSRuntime,
+@@ -34,6 +34,8 @@ import {
  } from './macos-runtime.ts'
  import { desktopTargetPlatform, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+ import { buildNativePackages, verifyNativePackages } from './native-package-builds.mjs'
 +import { stageLinuxSharpWasm } from './linux-sharp.ts'
 +import { patchLinuxOfficeKitEngineProbe } from './linux-office-kit.ts'
  import { desktopRuntimeFileExclusion } from './runtime-file-policy.ts'
  import { selectOfficeEngine } from '../../../scripts/libreoffice-packages.mjs'
  
-@@ -44,7 +46,7 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
+@@ -45,7 +47,7 @@ const STORE_ROOT = BUILD_PATHS.pnpmStore
  const RUNTIME_ROOT = BUILD_PATHS.runtime
  const PNPM_BUILD_STATE = BUILD_PATHS.dshPnpm
  const PACKAGE_SET_ROOT = BUILD_PATHS.packageSet
@@ -534,7 +534,7 @@ index a06988803..4c82f8faf 100644
  const PNPM = join(RUNTIME_ROOT, 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs')
  
  function manifestVersion(path: string, subject: string): string {
-@@ -69,7 +71,7 @@ function desktopRelease(): DesktopRelease {
+@@ -70,7 +72,7 @@ function desktopRelease(): DesktopRelease {
    })
  }
  
@@ -543,7 +543,7 @@ index a06988803..4c82f8faf 100644
    return new Promise((resolvePromise, reject) => {
      const [command, ...commandArgs] = args
      if (command === undefined) throw new Error('desktop runtime: pnpm command is required')
-@@ -90,7 +92,7 @@ function runPnpm(args: readonly string[]): Promise<void> {
+@@ -91,7 +93,7 @@ function runPnpm(args: readonly string[]): Promise<void> {
        command,
        ...commandArgs,
      ], {
@@ -552,7 +552,7 @@ index a06988803..4c82f8faf 100644
        env: {
          ...Object.fromEntries(Object.entries(process.env).filter(([name]) => (
            name !== 'NODE_OPTIONS' && name !== 'NODE_PATH' && !/^DSH_DESKTOP_/u.test(name) && !/^(?:npm|pnpm|corepack)_/iu.test(name)
-@@ -163,6 +165,16 @@ async function main(): Promise<void> {
+@@ -164,6 +166,16 @@ async function main(): Promise<void> {
      if (!existsSync(join(DSH_OUTPUT_ROOT, 'node_modules', '@deepseek-ai', `libreoffice-kit-${officeEngine}`, 'prebuilds.json'))) {
        throw new Error(`desktop runtime: missing required LibreOffice engine ${officeEngine}`)
      }
@@ -566,11 +566,11 @@ index a06988803..4c82f8faf 100644
 +        patchLinuxOfficeKitEngineProbe(DSH_OUTPUT_ROOT)
 +      })
 +    }
-     if (process.platform === 'darwin' && process.env.DSH_DESKTOP_UNSIGNED !== '1') {
-       const cacheDirectory = resolveMacOSSignatureCacheDirectory(process.env, BUILD_PATHS.root)
-       await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'sign:dsh-native', () => signMacOSRuntime(DSH_OUTPUT_ROOT, resolveDesktopAppId(process.env), resolveMacOSSigningEnvironment(process.env), target.arch, cacheDirectory))
+     // Declared native addons are compiled and checked against their build records before macOS signing rewrites them;
+     // the runtime descriptor seals the signed files.
+     await packagingStep(process.env.DSH_DESKTOP_PACKAGING_RUN_DIR, 'runtime:native-packages', async () => {
 diff --git a/apps/desktop/scripts/prepare-runtime.ts b/apps/desktop/scripts/prepare-runtime.ts
-index 4e3385327..c92045ae9 100644
+index 4e338532..c92045ae 100644
 --- a/apps/desktop/scripts/prepare-runtime.ts
 +++ b/apps/desktop/scripts/prepare-runtime.ts
 @@ -19,6 +19,13 @@ const RUNTIME_ROOT = BUILD_PATHS.runtime
@@ -597,7 +597,7 @@ index 4e3385327..c92045ae9 100644
      encoding: 'utf8', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
    }).trim()
 diff --git a/apps/desktop/scripts/smoke-packaged-runtime.ts b/apps/desktop/scripts/smoke-packaged-runtime.ts
-index 6c3c12c85..840fbef3a 100644
+index 6c3c12c8..840fbef3 100644
 --- a/apps/desktop/scripts/smoke-packaged-runtime.ts
 +++ b/apps/desktop/scripts/smoke-packaged-runtime.ts
 @@ -11,11 +11,15 @@ const paths = resolveDesktopTargetBuildPaths()
@@ -620,7 +620,7 @@ index 6c3c12c85..840fbef3a 100644
    resolveDesktopPackageTarget(target))
  if (windows && !values.unsigned) await verifyWindowsCode(application)
 diff --git a/apps/desktop/scripts/smoke-prepared-runtime.ts b/apps/desktop/scripts/smoke-prepared-runtime.ts
-index a67bc28c2..060759fbf 100644
+index a67bc28c..060759fb 100644
 --- a/apps/desktop/scripts/smoke-prepared-runtime.ts
 +++ b/apps/desktop/scripts/smoke-prepared-runtime.ts
 @@ -23,7 +23,9 @@ export async function smokePreparedRuntime(
@@ -635,11 +635,11 @@ index a67bc28c2..060759fbf 100644
    try {
      const archive = runtimeArchivePath(root)
 diff --git a/apps/desktop/src/host-process.ts b/apps/desktop/src/host-process.ts
-index 8e26fb8d4..7a332a657 100644
+index 3eac2403..d4d9fb2e 100644
 --- a/apps/desktop/src/host-process.ts
 +++ b/apps/desktop/src/host-process.ts
-@@ -154,6 +154,21 @@ export class DesktopHostFatalError extends Error {
-   get diagnostic(): string | undefined { return this.#diagnostic }
+@@ -212,6 +212,21 @@ export interface DesktopHostProcessOptions {
+   readonly channels?: readonly DesktopHostChannel[]
  }
  
 +/**
@@ -659,21 +659,21 @@ index 8e26fb8d4..7a332a657 100644
 +
  /** One Web backend running under the Electron executable in Node mode. */
  export class DesktopHostProcess {
-   private runId: PluginOperationRunId | undefined
-@@ -225,7 +240,7 @@ export class DesktopHostProcess {
+   readonly #authentication = new DesktopParentAuthentication()
+@@ -273,7 +288,7 @@ export class DesktopHostProcess {
      this.child = child
      child.stderr?.setEncoding('utf8')
      child.stderr?.on('data', (chunk: string) => { this.stderr = (this.stderr + chunk).slice(-MAX_HOST_DIAGNOSTIC_CHARS) })
 -    child.stdout?.pipe(process.stdout)
 +    forwardHostOutput(child.stdout)
-     child.on('message', (message: unknown) => {
-       if (typeof message === 'object' && message !== null && 'type' in message && message.type === 'plugin-operation') {
-         const record = 'record' in message ? parsePluginOperationRecord(message.record) : undefined
+     const receivers = channels.map(channel => channel.attach(child, {
+       fail: (error) => { this.fail(error) },
+       stopping: () => this.stopping,
 diff --git a/apps/desktop/src/main.ts b/apps/desktop/src/main.ts
-index 8f9cd823a..2d6e83077 100644
+index c90a1101..65d70348 100644
 --- a/apps/desktop/src/main.ts
 +++ b/apps/desktop/src/main.ts
-@@ -261,6 +261,11 @@ function platformLoginUrl(authorizeUrl: string): string {
+@@ -265,6 +265,11 @@ function platformLoginUrl(authorizeUrl: string): string {
    return url.href
  }
  
@@ -685,7 +685,7 @@ index 8f9cd823a..2d6e83077 100644
  function createWindow(preload: string, show = false, primary = false): BrowserWindow {
    const window = new BrowserWindow({
      width: 1280,
-@@ -1155,8 +1160,7 @@ async function main(): Promise<void> {
+@@ -1225,8 +1230,7 @@ async function main(): Promise<void> {
      updates.dispose()
    })
  
@@ -695,7 +695,7 @@ index 8f9cd823a..2d6e83077 100644
    app.setAboutPanelOptions({
      applicationName: 'DeepSeek Harness',
      applicationVersion: app.getVersion(),
-@@ -1220,6 +1224,12 @@ async function main(): Promise<void> {
+@@ -1293,6 +1297,12 @@ async function main(): Promise<void> {
          quitWithoutConfirmation()
        } },
      ] : [],
