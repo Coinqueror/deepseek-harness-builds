@@ -209,20 +209,29 @@ jobs:
       - name: Clone upstream release tag
         run: git clone --depth 1 --branch "$TAG" https://github.com/deepseek-ai/deepseek-harness.git upstream
 
-      # kvnis's patch is tried first. When upstream moves faster than that patch
-      # (0.2.3-alpha moved the publisher modules into apps/desktop-publisher), the
-      # build falls back to this fork's own copy in patches/ and scripts/, so a
-      # release is not stuck until kvnis catches up.
-      - name: Apply Linux patch
+      # Upstream 0.3.0 and later package linux-x64 natively, so those trees are
+      # built with upstream's own script and no patch (ported from kvnis 786a15a).
+      # Older trees keep the patched flow: kvnis's patch first, then this fork's
+      # copy in patches/ and scripts/ if upstream moved faster than that patch.
+      - name: Prepare Linux target
+        id: target
         run: |
+          set -euo pipefail
+          if grep -q '"package:linux:x64:local"' upstream/apps/desktop/package.json; then
+            echo 'mode=native' >> "$GITHUB_OUTPUT"
+            echo "PATCH_SOURCE=no Linux patch (upstream's native linux-x64 target)" >> "$GITHUB_ENV"
+            echo "$TAG packages linux-x64 natively; building without a patch." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo 'mode=patched' >> "$GITHUB_OUTPUT"
           if bash "$GITHUB_WORKSPACE/linux-patch/scripts/apply-linux-patch.sh" upstream; then
-            echo "PATCH_SOURCE=[kvnis/deepseek-harness-builds](https://github.com/kvnis/deepseek-harness-builds) (${PATCH_COMMIT})" >> "$GITHUB_ENV"
+            echo "PATCH_SOURCE=the Linux patch from [kvnis/deepseek-harness-builds](https://github.com/kvnis/deepseek-harness-builds) (${PATCH_COMMIT})" >> "$GITHUB_ENV"
           else
             echo "kvnis patch ${PATCH_COMMIT} did not apply to $TAG; using this fork's copy" | tee -a "$GITHUB_STEP_SUMMARY"
             rm -rf upstream
             git clone --depth 1 --branch "$TAG" https://github.com/deepseek-ai/deepseek-harness.git upstream
             bash "$GITHUB_WORKSPACE/scripts/apply-linux-patch.sh" upstream
-            echo "PATCH_SOURCE=this fork's copy ($(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)), ported from kvnis ${PATCH_COMMIT}" >> "$GITHUB_ENV"
+            echo "PATCH_SOURCE=the Linux patch from this fork's copy ($(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)), ported from kvnis ${PATCH_COMMIT}" >> "$GITHUB_ENV"
           fi
 
       - uses: actions/setup-node@v5
@@ -248,7 +257,15 @@ jobs:
         working-directory: upstream
         env:
           CI: true
-        run: pnpm --filter @deepseek-ai/dsh-desktop run package:linux:x64:unsigned
+          DSH_TELEMETRY_DISABLED: '1'
+          MODE: ${{ steps.target.outputs.mode }}
+        run: |
+          # Neither path embeds an update source; the next step checks that.
+          if [ "$MODE" = native ]; then
+            pnpm --filter @deepseek-ai/dsh-desktop run package:linux:x64:local
+          else
+            pnpm --filter @deepseek-ai/dsh-desktop run package:linux:x64:unsigned
+          fi
 
       - name: Verify no embedded update source
         working-directory: upstream
@@ -318,7 +335,7 @@ jobs:
             latest=true
           fi
           cat > notes.md <<EOF
-          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}), with the Linux patch from ${PATCH_SOURCE}.
+          Unofficial Linux x86_64 AppImage built from [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) tag \`$TAG\` (${commit}), with ${PATCH_SOURCE}.
 
           - Unsigned local build; no code signing or notarization.
           - **No automatic updates.** Nothing in the AppImage points at this
@@ -349,3 +366,39 @@ jobs:
             gh release edit "$LATEST_TAG" --latest
           fi
           echo "Published $TAG (prerelease=$prerelease, latest=$latest)." >> "$GITHUB_STEP_SUMMARY"
+
+  # A build that cannot succeed retries every quarter hour with a one-hour
+  # backoff, which is invisible unless someone reads the Actions tab — the
+  # 0.3.0 breakage sat failing for three days before anyone noticed. So a
+  # failing build files its own issue and keeps it current until a run goes
+  # green; the next session starts from an issue instead of a stale log.
+  notify:
+    needs: [resolve, build]
+    if: ${{ always() && (needs.resolve.result == 'failure' || needs.build.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Open or update the build breakage issue
+        run: |
+          set -euo pipefail
+          title='Upstream release build failing'
+          {
+            echo "The build workflow failed for: ${{ needs.resolve.outputs.tags || 'unresolved tags' }}"
+            echo
+            echo "Failed run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo 'Read the failed step in that run before changing anything, then follow'
+            echo 'MAINTAINING.md → *Rebuilding a patch* for a patch failure, or the notes on the'
+            echo 'native build path for a packaging failure. This issue is opened and updated by'
+            echo 'CI; close it once a build goes green again.'
+          } > /tmp/issue-body.md
+          number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "${number:-}" ]; then
+            gh issue comment "$number" --body-file /tmp/issue-body.md
+          else
+            gh issue create --title "$title" --body-file /tmp/issue-body.md
+          fi
